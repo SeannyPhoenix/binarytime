@@ -1,13 +1,15 @@
 {
   "compilerOptions": {
-  "target": "es2020",
-  "module": "esnext",
-  "moduleResolution": "bundler",
-  "strict": true,
-  "declaration": true,
-  "emitDeclarationOnly": true,
-  "outDir": "dist",
-  "rootDir": "src"
+    "target": "esnext",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "outDir": "dist",
+    "rootDir": "src"
   },
-  "include": ["src"],
+  "include": [
+    "src"
+  ],
 }

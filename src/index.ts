@@ -1,3 +1,4 @@
+import { Temporal } from "temporal-polyfill";
 import * as z from "zod";
 
 const DAY_MS = 86_400_000n;
@@ -8,29 +9,32 @@ const DAY_MS = 86_400_000n;
 // Approximately 24.08 billion years in BinaryTime
 const BINARY_TIME_OFFSET = (1n << 42n) << 64n;
 
-// Exactly 16 hex digits, a period, and 16 hex digits
+// The @ symbol, 16 hex digits, a period, and 16 hex digits
 // Represents 128 bits, or 16 bytes
-// This representation is 33 bytes long
-const BINARY_TIME_REGEX = /^[0-9a-f]{16}\.[0-9a-f]{16}$/;
+// This representation is 34 bytes long
+const BINARY_TIME_REGEX = /^@[0-9a-f]{16}\.[0-9a-f]{16}$/;
 
 export type BinaryTime = bigint;
+const BinaryTimeFormatError = new Error("Invalid binary time format");
 
 export function binaryTimeFromString(s: string): BinaryTime {
   if (!BINARY_TIME_REGEX.test(s)) {
-    throw new Error("Invalid binary time format");
+    throw BinaryTimeFormatError;
   }
 
-  const [hi, lo] = s.split(".").map((part) => BigInt(`0x${part}`));
+  const [hi, lo] = s
+    .slice(1)
+    .split(".")
+    .map((part) => BigInt(`0x${part}`));
   return (hi << 64n) | lo;
 }
 
 export function binaryTimeToString(b: BinaryTime): string {
-  const whole = b >> 64n;
-  const frac = b & 0xffffffffffffffffn;
+  const { whole, frac } = partsFromBigInt(b);
 
   const hi = whole.toString(16).padStart(16, "0");
   const lo = frac.toString(16).padStart(16, "0");
-  return `${hi}.${lo}`;
+  return `@${hi}.${lo}`;
 }
 
 const zBinaryTimeString = z
@@ -43,7 +47,17 @@ export const zBinaryTime = z.codec(zBinaryTimeString, z.bigint(), {
 });
 
 export function binaryTimeNow(): BinaryTime {
-  return binaryTimeFromMs(BigInt(Date.now()));
+  const now = Temporal.Now.instant();
+  return binaryTimeFromTemporalInstant(now);
+}
+
+export function binaryTimeFromTemporalInstant(instant: Temporal.Instant): BinaryTime {
+  return binaryTimeFromMs(BigInt(instant.epochMilliseconds));
+}
+
+export function binaryTimeToTemporalInstant(binarytime: BinaryTime): Temporal.Instant {
+  const ms = BigInt(binaryTimeToMs(binarytime));
+  return new Temporal.Instant(ms * 1_000_000n);
 }
 
 export function binaryTimeFromDate(date: Date): BinaryTime {
@@ -61,12 +75,40 @@ export function binaryTimeFromMs(ms: bigint): BinaryTime {
 
 export function binaryTimeToMs(binarytime: BinaryTime): number {
   const deltaFromEpoch = binarytime - BINARY_TIME_OFFSET;
-  const whole = deltaFromEpoch >> 64n;
-  const frac = deltaFromEpoch & 0xffffffffffffffffn;
+  const { whole, frac } = partsFromBigInt(deltaFromEpoch);
 
   return Number(whole * DAY_MS + ((frac * DAY_MS + (1n << 63n)) >> 64n));
 }
 
 export function binaryTimeToDate(binarytime: BinaryTime): Date {
   return new Date(binaryTimeToMs(binarytime));
+}
+
+function partsFromBigInt(num: bigint): {
+  whole: bigint;
+  frac: bigint;
+} {
+  const whole = num >> 64n;
+  const frac = num & 0xffffffff_ffffffffn;
+
+  return { whole, frac };
+}
+
+export function binaryTimeToUint8array(binarytime: BinaryTime): Uint8Array<ArrayBuffer> {
+  const { whole, frac } = partsFromBigInt(binarytime);
+  const buffer = new ArrayBuffer(16);
+  const view = new DataView(buffer);
+  view.setBigUint64(0, whole);
+  view.setBigUint64(8, frac);
+  return new Uint8Array(buffer);
+}
+
+export function binaryTimeFromUint8array(array: Uint8Array<ArrayBuffer>): BinaryTime {
+  if (array.length !== 16) {
+    throw new Error("Invalid binary time array length");
+  }
+  const view = new DataView(array.buffer);
+  const whole = view.getBigUint64(0);
+  const frac = view.getBigUint64(8);
+  return (whole << 64n) | frac;
 }

@@ -14,13 +14,14 @@
   "keywords": [],
   "author": "Seanny Drakon Phoenix",
   "license": "ISC",
-  "packageManager": "pnpm@11.6.0",
+  "packageManager": "pnpm@12.26.0",
   "devDependencies": {
     "@types/node": "^22.19.19",
     "esbuild": "^0.25.12",
     "typescript": "^5.9.3"
   },
   "dependencies": {
+    "temporal-polyfill": "^1.0.9",
     "zod": "^4.4.3"
   }
 }

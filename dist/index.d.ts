@@ -1,10 +1,15 @@
+import { Temporal } from "temporal-polyfill";
 import * as z from "zod";
 export type BinaryTime = bigint;
 export declare function binaryTimeFromString(s: string): BinaryTime;
 export declare function binaryTimeToString(b: BinaryTime): string;
 export declare const zBinaryTime: z.ZodCodec<z.ZodString, z.ZodBigInt>;
 export declare function binaryTimeNow(): BinaryTime;
+export declare function binaryTimeFromTemporalInstant(instant: Temporal.Instant): BinaryTime;
+export declare function binaryTimeToTemporalInstant(binarytime: BinaryTime): Temporal.Instant;
 export declare function binaryTimeFromDate(date: Date): BinaryTime;
 export declare function binaryTimeFromMs(ms: bigint): BinaryTime;
 export declare function binaryTimeToMs(binarytime: BinaryTime): number;
 export declare function binaryTimeToDate(binarytime: BinaryTime): Date;
+export declare function binaryTimeToUint8array(binarytime: BinaryTime): Uint8Array<ArrayBuffer>;
+export declare function binaryTimeFromUint8array(array: Uint8Array<ArrayBuffer>): BinaryTime;
