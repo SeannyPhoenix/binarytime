@@ -80,6 +80,14 @@ func (d Date) Bytes() []byte {
 	return d.value.Bytes()
 }
 
+func (d Date) String() string {
+	b, err := d.MarshalText()
+	if err != nil {
+		return ""
+	}
+	return string(b)
+}
+
 func DateFromBytes(b []byte) (Date, error) {
 	value, err := fixed128.FromBytes(b)
 	d := Date{value: value}
