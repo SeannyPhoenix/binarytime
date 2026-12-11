@@ -80,6 +80,14 @@ export function binaryTimeToMs(binarytime: BinaryTime): number {
   return Number(whole * DAY_MS + ((frac * DAY_MS + (1n << 63n)) >> 64n));
 }
 
+export function binaryTimeFromMsNumber(ms: number): BinaryTime {
+  return binaryTimeFromMs(BigInt(ms));
+}
+
+export function binaryTimeToMsNumber(binarytime: BinaryTime): number {
+  return Number(binaryTimeToMs(binarytime));
+}
+
 export function binaryTimeToDate(binarytime: BinaryTime): Date {
   return new Date(binaryTimeToMs(binarytime));
 }

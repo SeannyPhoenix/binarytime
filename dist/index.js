@@ -22,12 +22,14 @@ var index_exports = {};
 __export(index_exports, {
   binaryTimeFromDate: () => binaryTimeFromDate,
   binaryTimeFromMs: () => binaryTimeFromMs,
+  binaryTimeFromMsNumber: () => binaryTimeFromMsNumber,
   binaryTimeFromString: () => binaryTimeFromString,
   binaryTimeFromTemporalInstant: () => binaryTimeFromTemporalInstant,
   binaryTimeFromUint8array: () => binaryTimeFromUint8array,
   binaryTimeNow: () => binaryTimeNow,
   binaryTimeToDate: () => binaryTimeToDate,
   binaryTimeToMs: () => binaryTimeToMs,
+  binaryTimeToMsNumber: () => binaryTimeToMsNumber,
   binaryTimeToString: () => binaryTimeToString,
   binaryTimeToTemporalInstant: () => binaryTimeToTemporalInstant,
   binaryTimeToUint8array: () => binaryTimeToUint8array,
@@ -7727,6 +7729,12 @@ function binaryTimeToMs(binarytime) {
   const deltaFromEpoch = binarytime - BINARY_TIME_OFFSET;
   const { whole, frac } = partsFromBigInt(deltaFromEpoch);
   return Number(whole * DAY_MS + (frac * DAY_MS + (1n << 63n) >> 64n));
+}
+function binaryTimeFromMsNumber(ms) {
+  return binaryTimeFromMs(BigInt(ms));
+}
+function binaryTimeToMsNumber(binarytime) {
+  return Number(binaryTimeToMs(binarytime));
 }
 function binaryTimeToDate(binarytime) {
   return new Date(binaryTimeToMs(binarytime));

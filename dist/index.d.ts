@@ -10,6 +10,8 @@ export declare function binaryTimeToTemporalInstant(binarytime: BinaryTime): Tem
 export declare function binaryTimeFromDate(date: Date): BinaryTime;
 export declare function binaryTimeFromMs(ms: bigint): BinaryTime;
 export declare function binaryTimeToMs(binarytime: BinaryTime): number;
+export declare function binaryTimeFromMsNumber(ms: number): BinaryTime;
+export declare function binaryTimeToMsNumber(binarytime: BinaryTime): number;
 export declare function binaryTimeToDate(binarytime: BinaryTime): Date;
 export declare function binaryTimeToUint8array(binarytime: BinaryTime): Uint8Array<ArrayBuffer>;
 export declare function binaryTimeFromUint8array(array: Uint8Array<ArrayBuffer>): BinaryTime;
